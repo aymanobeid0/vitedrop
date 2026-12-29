@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "ViteDrop",
+  "outputfilename": "ViteDrop",
+  "frontend:install": "npm install --cache D:\\vitedrop\\.cache\\npm",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "aymanobeid0",
+    "email": "aymanobeid0@gmail.com"
+  }
+}

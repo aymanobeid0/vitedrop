@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ViteDrop" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:colorBackground">@color/vd_bg</item>
+        <item name="android:windowBackground">@color/vd_bg</item>
+        <item name="colorPrimary">@color/vd_accent</item>
+        <item name="colorSurface">@color/vd_panel</item>
+        <item name="colorOnSurface">@color/vd_text</item>
+        <item name="android:statusBarColor">@color/vd_bg</item>
+        <item name="android:navigationBarColor">@color/vd_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.ViteDrop.Translucent" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+    </style>
+</resources>

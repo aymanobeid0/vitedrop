@@ -1,0 +1,20 @@
+# Local caches (kept on D: drive)
+.cache/
+
+# Windows Desktop (Go + Wails)
+desktop/build/bin/
+desktop/frontend/node_modules/
+desktop/frontend/dist/
+
+# Android (Kotlin + Gradle)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# Artifacts & OS metadata
+*.exe
+*.apk
+*.part
+.DS_Store
+Thumbs.db

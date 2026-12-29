@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vd_bg">#17191E</color>
+    <color name="vd_panel">#1F2229</color>
+    <color name="vd_elevated">#272B34</color>
+    <color name="vd_border">#2E333E</color>
+    <color name="vd_text">#F1F5F9</color>
+    <color name="vd_muted">#94A3B8</color>
+    <color name="vd_accent">#3B82F6</color>
+    <color name="vd_accent_strong">#2563EB</color>
+    <color name="vd_ok">#10B981</color>
+    <color name="vd_ok_soft">#2410B981</color>
+    <color name="vd_warn">#F59E0B</color>
+    <color name="vd_warn_soft">#24F59E0B</color>
+</resources>
