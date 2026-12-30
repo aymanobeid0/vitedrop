@@ -19,6 +19,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
@@ -50,15 +51,33 @@ class MainActivity : AppCompatActivity() {
     private lateinit var store: PairingStore
     private lateinit var adapter: IncomingAdapter
 
+    private lateinit var stateUnpaired: View
+    private lateinit var stateConnected: View
+    private lateinit var stateLost: View
+
+    private lateinit var heroPhoneUnpaired: View
+    private lateinit var heroPcUnpaired: View
+    private lateinit var connectorTrackUnpaired: View
+    private lateinit var pulseDotUnpaired: View
+
+    private lateinit var heroPhoneConnected: View
+    private lateinit var heroPcConnected: View
+    private lateinit var connectorTrackConnected: View
+    private lateinit var pulseDotConnected: View
+
     private lateinit var txtPcName: TextView
-    private lateinit var txtPcEndpoint: TextView
-    private lateinit var badgeStatus: TextView
+    private lateinit var txtPcStatus: TextView
+    private lateinit var txtLostTitle: TextView
     private lateinit var cardProgress: View
     private lateinit var txtProgTitle: TextView
-    private lateinit var txtProgPct: TextView
+    private lateinit var txtProgMeta: TextView
     private lateinit var progressBar: ProgressBar
-    private lateinit var txtProgBytes: TextView
-    private lateinit var txtProgSpeed: TextView
+    private lateinit var btnSendMedia: View
+    private lateinit var btnSendFiles: View
+    private lateinit var btnSendClipboard: View
+
+    private var currentScreen: ScreenState? = null
+    private var hasAnimatedCards = false
 
     private val qrLauncher = registerForActivityResult(ScanContract()) { result ->
         val contents = result.contents ?: return@registerForActivityResult
@@ -68,9 +87,9 @@ class MainActivity : AppCompatActivity() {
             return@registerForActivityResult
         }
         store.savePairedPC(pc)
-        renderPcCard(pc, false, 0L)
         PeerKeepAliveService.start(this)
         PeerSocketManager.ensureConnected(this, force = true)
+        renderScreen(pc, true, 0L)
         Toast.makeText(this, "Paired with ${pc.deviceName}", Toast.LENGTH_SHORT).show()
     }
 
@@ -79,7 +98,7 @@ class MainActivity : AppCompatActivity() {
     ) { uris: List<Uri> ->
         if (uris.isNotEmpty()) {
             TransferForegroundService.enqueue(this, uris)
-            Toast.makeText(this, "Sending ${uris.size} item(s)…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Sending ${uris.size} photo(s)…", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -107,33 +126,19 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         val root = findViewById<View>(R.id.rootContainer)
-        val baseLeft = root.paddingLeft
-        val baseTop = root.paddingTop
-        val baseRight = root.paddingRight
-        val baseBottom = root.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, windowInsets ->
-            val insets = windowInsets.getInsets(
+            val sys = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            val extraTop = (20 * resources.displayMetrics.density).toInt()
-            v.setPadding(
-                baseLeft + insets.left,
-                baseTop + insets.top + extraTop,
-                baseRight + insets.right,
-                baseBottom + insets.bottom
-            )
+            val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+            val extraTop = (6 * resources.displayMetrics.density).toInt()
+            v.setPadding(sys.left, sys.top + extraTop, sys.right, maxOf(sys.bottom, ime.bottom))
             windowInsets
         }
 
-        txtPcName = findViewById(R.id.txtPcName)
-        txtPcEndpoint = findViewById(R.id.txtPcEndpoint)
-        badgeStatus = findViewById(R.id.badgeStatus)
-        cardProgress = findViewById(R.id.cardProgress)
-        txtProgTitle = findViewById(R.id.txtProgTitle)
-        txtProgPct = findViewById(R.id.txtProgPct)
-        progressBar = findViewById(R.id.progressBar)
-        txtProgBytes = findViewById(R.id.txtProgBytes)
-        txtProgSpeed = findViewById(R.id.txtProgSpeed)
+        bindViews()
+        wireThemeToggle()
+        wireActions()
 
         adapter = IncomingAdapter { item ->
             if (item.kind == "text" && item.text.isNotBlank()) {
@@ -146,14 +151,59 @@ class MainActivity : AppCompatActivity() {
                 FileOpenHelper.openFolder(this, item.relativePath)
             }
         }
-
         val recycler = findViewById<RecyclerView>(R.id.recyclerIncoming)
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
+        PairingStore.onIncomingChanged = {
+            runOnUiThread { adapter.submitList(store.getIncoming()) }
+        }
+        PeerSocketManager.onStatusChanged = { online, latency, pc ->
+            runOnUiThread { renderScreen(pc, online, latency) }
+        }
+        TransferProgressBus.onProgress = { prog ->
+            runOnUiThread { renderProgress(prog) }
+        }
+
+        requestNotificationsIfNeeded()
+        adapter.submitList(store.getIncoming())
+        renderScreen(store.getPairedPC(), PeerSocketManager.connected, PeerSocketManager.latencyMs)
+        renderProgress(TransferProgressBus.latest)
+    }
+
+    private fun bindViews() {
+        stateUnpaired = findViewById(R.id.stateUnpaired)
+        stateConnected = findViewById(R.id.stateConnected)
+        stateLost = findViewById(R.id.stateLost)
+
+        heroPhoneUnpaired = findViewById(R.id.heroPhoneUnpaired)
+        heroPcUnpaired = findViewById(R.id.heroPcUnpaired)
+        connectorTrackUnpaired = findViewById(R.id.connectorTrackUnpaired)
+        pulseDotUnpaired = findViewById(R.id.pulseDotUnpaired)
+
+        heroPhoneConnected = findViewById(R.id.heroPhoneConnected)
+        heroPcConnected = findViewById(R.id.heroPcConnected)
+        connectorTrackConnected = findViewById(R.id.connectorTrackConnected)
+        pulseDotConnected = findViewById(R.id.pulseDotConnected)
+
+        txtPcName = findViewById(R.id.txtPcName)
+        txtPcStatus = findViewById(R.id.txtPcStatus)
+        txtLostTitle = findViewById(R.id.txtLostTitle)
+        cardProgress = findViewById(R.id.cardProgress)
+        txtProgTitle = findViewById(R.id.txtProgTitle)
+        txtProgMeta = findViewById(R.id.txtProgMeta)
+        progressBar = findViewById(R.id.progressBar)
+
+        btnSendMedia = findViewById(R.id.btnSendMedia)
+        btnSendFiles = findViewById(R.id.btnSendFiles)
+        btnSendClipboard = findViewById(R.id.btnSendClipboard)
+    }
+
+    private fun wireThemeToggle() {
         val btnTheme = findViewById<ImageView>(R.id.btnThemeToggle)
         val isDarkNow = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         btnTheme.setImageResource(if (isDarkNow) R.drawable.ic_sun else R.drawable.ic_moon)
+        UiAnimator.attach3DPress(btnTheme)
         btnTheme.setOnClickListener {
             val nextMode = if (isDarkNow) "light" else "dark"
             store.setThemeMode(nextMode)
@@ -161,36 +211,54 @@ class MainActivity : AppCompatActivity() {
                 if (nextMode == "light") AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES
             )
         }
+    }
 
-        findViewById<View>(R.id.btnPairQr).setOnClickListener { startQrScan() }
-        findViewById<View>(R.id.btnReconnect).setOnClickListener { PeerSocketManager.ensureConnected(this, force = true) }
+    private fun wireActions() {
+        val btnScanPrimary = findViewById<View>(R.id.btnScanQrPrimary)
+        val btnTryAgain = findViewById<View>(R.id.btnTryAgain)
+        val btnDisconnect = findViewById<View>(R.id.btnDisconnect)
+        val btnSendText = findViewById<View>(R.id.btnSendText)
+        val inputSendText = findViewById<EditText>(R.id.inputSendText)
 
-        findViewById<View>(R.id.btnSendMedia).setOnClickListener {
+        listOf(
+            btnScanPrimary,
+            btnTryAgain,
+            btnDisconnect,
+            btnSendMedia,
+            btnSendFiles,
+            btnSendClipboard,
+            btnSendText,
+            findViewById(R.id.brandMark)
+        ).forEach(UiAnimator::attach3DPress)
+
+        btnScanPrimary.setOnClickListener { startQrScan() }
+        findViewById<View>(R.id.btnPairDifferentPc).setOnClickListener { startQrScan() }
+        findViewById<View>(R.id.btnCantConnect).setOnClickListener { showConnectHelpDialog() }
+
+        btnDisconnect.setOnClickListener {
+            PeerSocketManager.disconnect()
+            PeerKeepAliveService.stop(this)
+            store.clearPairedPC()
+            hasAnimatedCards = false
+            renderScreen(null, false, 0L)
+        }
+
+        btnTryAgain.setOnClickListener {
+            Toast.makeText(this, "Reconnecting…", Toast.LENGTH_SHORT).show()
+            PeerSocketManager.ensureConnected(this, force = true)
+        }
+
+        btnSendMedia.setOnClickListener {
             mediaPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
         }
-        findViewById<View>(R.id.btnSendFiles).setOnClickListener {
+        btnSendFiles.setOnClickListener {
             filePicker.launch(arrayOf("*/*"))
         }
-        findViewById<View>(R.id.btnSendClipboard).setOnClickListener { sendClipboard() }
-        val inputSendText = findViewById<EditText>(R.id.inputSendText)
-        findViewById<View>(R.id.btnSendText).setOnClickListener {
-            sendCustomText(inputSendText)
+        btnSendClipboard.setOnClickListener { sendClipboard() }
+        btnSendText.setOnClickListener { sendCustomText(inputSendText) }
+        findViewById<View>(R.id.btnDismissProgress).setOnClickListener {
+            cardProgress.visibility = View.GONE
         }
-
-        PairingStore.onIncomingChanged = {
-            runOnUiThread { adapter.submitList(store.getIncoming()) }
-        }
-        PeerSocketManager.onStatusChanged = { online, latency, pc ->
-            runOnUiThread { renderPcCard(pc, online, latency) }
-        }
-        TransferProgressBus.onProgress = { prog ->
-            runOnUiThread { renderProgress(prog) }
-        }
-
-        requestNotificationsIfNeeded()
-        renderPcCard(store.getPairedPC(), PeerSocketManager.connected, PeerSocketManager.latencyMs)
-        renderProgress(TransferProgressBus.latest)
-        adapter.submitList(store.getIncoming())
     }
 
     override fun onResume() {
@@ -200,15 +268,62 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { renderProgress(prog) }
         }
         renderProgress(TransferProgressBus.latest)
-        PeerKeepAliveService.start(this)
-        PeerSocketManager.ensureConnected(this)
+        val pc = store.getPairedPC()
+        renderScreen(pc, PeerSocketManager.connected, PeerSocketManager.latencyMs)
+        if (pc != null) {
+            PeerKeepAliveService.start(this)
+            PeerSocketManager.ensureConnected(this)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        UiAnimator.stopAll()
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        UiAnimator.stopAll()
         PairingStore.onIncomingChanged = null
         PeerSocketManager.onStatusChanged = null
         TransferProgressBus.onProgress = null
+    }
+
+    private fun renderScreen(pc: PairedPC?, online: Boolean, latencyMs: Long) {
+        val next = ConnectionUiState.resolveScreenState(pc != null, online)
+        if (pc != null) {
+            txtPcName.text = pc.deviceName
+            txtPcStatus.text = if (latencyMs > 0) "Connected over Wi-Fi • ${latencyMs}ms" else "Connected over Wi-Fi"
+            txtLostTitle.text = "Can’t reach ${pc.deviceName}"
+        }
+
+        if (currentScreen == next) return
+        currentScreen = next
+
+        when (next) {
+            ScreenState.UNPAIRED -> {
+                UiAnimator.animateScreenTransition(stateUnpaired, listOf(stateConnected, stateLost))
+                UiAnimator.startFloatingHero(
+                    heroPhoneUnpaired, heroPcUnpaired, connectorTrackUnpaired, pulseDotUnpaired
+                )
+            }
+
+            ScreenState.CONNECTED -> {
+                UiAnimator.animateScreenTransition(stateConnected, listOf(stateUnpaired, stateLost))
+                UiAnimator.startFloatingHero(
+                    heroPhoneConnected, heroPcConnected, connectorTrackConnected, pulseDotConnected
+                )
+                if (!hasAnimatedCards) {
+                    hasAnimatedCards = true
+                    UiAnimator.animateStaggeredCards(listOf(btnSendMedia, btnSendFiles, btnSendClipboard))
+                }
+            }
+
+            ScreenState.LOST -> {
+                UiAnimator.stopAll()
+                UiAnimator.animateScreenTransition(stateLost, listOf(stateUnpaired, stateConnected))
+            }
+        }
     }
 
     private fun renderProgress(prog: LiveProgress?) {
@@ -217,27 +332,34 @@ class MainActivity : AppCompatActivity() {
             return
         }
         cardProgress.visibility = View.VISIBLE
-        val verb = if (prog.direction == "out") "Sending" else "Receiving"
-        txtProgTitle.text = "$verb ${prog.fileName}"
-        txtProgPct.text = "${prog.percent}%"
+        txtProgTitle.text = prog.fileName
+        txtProgMeta.text = ConnectionUiState.formatProgressMeta(
+            prog.direction, prog.percent, prog.totalBytes, prog.speedMBs
+        )
         progressBar.progress = prog.percent
-        txtProgBytes.text = "${formatMB(prog.bytesDone)} / ${formatMB(prog.totalBytes)}"
-        txtProgSpeed.text = "%.1f MB/s".format(prog.speedMBs)
-    }
-
-    private fun formatMB(bytes: Long): String {
-        if (bytes < 1024 * 1024) return "%.1f KB".format(bytes / 1024.0)
-        return "%.1f MB".format(bytes / (1024.0 * 1024.0))
     }
 
     private fun startQrScan() {
         val opts = ScanOptions().apply {
             setCaptureActivity(PortraitCaptureActivity::class.java)
-            setPrompt("Scan the QR code in ViteDrop on Windows 11")
+            setPrompt("Scan the QR code in ViteDrop on your PC")
             setBeepEnabled(false)
             setOrientationLocked(true)
         }
         qrLauncher.launch(opts)
+    }
+
+    private fun showConnectHelpDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Can’t connect to PC?")
+            .setMessage(
+                "1. Open ViteDrop on your Windows 11 PC.\n" +
+                    "2. Make sure both devices are on the same Wi-Fi.\n" +
+                    "3. Approve the Windows Firewall prompt (ports 45870/TCP & 45871/UDP).\n" +
+                    "4. Turn off VPN temporarily if enabled."
+            )
+            .setPositiveButton("Got it", null)
+            .show()
     }
 
     private fun sendCustomText(input: EditText) {
@@ -250,7 +372,7 @@ class MainActivity : AppCompatActivity() {
             val resolved = DiscoveryClient.resolvePC(store)
             val ok = resolved != null && TransferClient.sendText(resolved.pc, text).isSuccess
             val msg = when {
-                resolved == null -> "PC not reachable. Check Wi-Fi or Pair QR."
+                resolved == null -> "PC not reachable. Check Wi-Fi."
                 ok -> "Sent to ${resolved.pc.deviceName}"
                 else -> "Send failed"
             }
@@ -271,7 +393,7 @@ class MainActivity : AppCompatActivity() {
         scope.launch {
             val resolved = DiscoveryClient.resolvePC(store)
             val msg = if (resolved == null) {
-                "PC not reachable. Check Wi-Fi or Pair QR."
+                "PC not reachable. Check Wi-Fi."
             } else {
                 val res = TransferClient.sendText(resolved.pc, text)
                 if (res.isSuccess) "Clipboard sent to ${resolved.pc.deviceName}" else "Error: ${res.exceptionOrNull()?.message}"
@@ -279,28 +401,6 @@ class MainActivity : AppCompatActivity() {
             withContext(Dispatchers.Main) {
                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
             }
-        }
-    }
-
-    private fun renderPcCard(pc: PairedPC?, online: Boolean, latencyMs: Long) {
-        if (pc == null) {
-            txtPcName.text = "No PC paired yet"
-            txtPcEndpoint.text = "Tap Pair QR to link Windows 11"
-            badgeStatus.text = "Unpaired"
-            badgeStatus.setBackgroundResource(R.drawable.bg_pill_idle)
-            badgeStatus.setTextColor(ContextCompat.getColor(this, R.color.vd_muted))
-            return
-        }
-        txtPcName.text = pc.deviceName
-        txtPcEndpoint.text = "${pc.ip}:${pc.port}"
-        if (online) {
-            badgeStatus.text = if (latencyMs > 0) "${latencyMs}ms" else "Online"
-            badgeStatus.setBackgroundResource(R.drawable.bg_pill_ok)
-            badgeStatus.setTextColor(ContextCompat.getColor(this, R.color.vd_ok))
-        } else {
-            badgeStatus.text = "Offline"
-            badgeStatus.setBackgroundResource(R.drawable.bg_pill_idle)
-            badgeStatus.setTextColor(ContextCompat.getColor(this, R.color.vd_muted))
         }
     }
 
@@ -324,20 +424,31 @@ private class IncomingAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_incoming, parent, false)
+        UiAnimator.attach3DPress(v)
         return VH(v)
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
+        val kind = ConnectionUiState.classifyIncomingKind(item.kind, item.title, item.mimeType)
+        val iconRes = when (kind) {
+            "image" -> R.drawable.ic_photo
+            "link" -> R.drawable.ic_link
+            else -> R.drawable.ic_file
+        }
+        holder.icon.setImageResource(iconRes)
         holder.title.text = item.title
-        holder.meta.text = item.meta
-        holder.badge.text = if (item.kind == "text") "Copy" else "Open"
+        val relTime = ConnectionUiState.formatRelativeTime(item.timestampMs)
+        val baseMeta = if (kind == "link") "Link" else item.meta.ifBlank { "Saved" }
+        holder.meta.text = if (relTime.isNotBlank()) "$baseMeta, $relTime" else baseMeta
+        holder.badge.text = if (kind == "link") "Copy" else "Open"
         holder.itemView.setOnClickListener { onClick(item) }
     }
 
     override fun getItemCount(): Int = items.size
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
+        val icon: ImageView = v.findViewById(R.id.itemIcon)
         val title: TextView = v.findViewById(R.id.itemTitle)
         val meta: TextView = v.findViewById(R.id.itemMeta)
         val badge: TextView = v.findViewById(R.id.itemBadge)

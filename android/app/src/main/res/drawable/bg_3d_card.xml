@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Subtle bottom glass depth rim -->
+    <item android:top="3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/vd_glass_rim" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <!-- Frosted translucent glass body -->
+    <item android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/vd_glass_fill" />
+            <corners android:radius="22dp" />
+            <stroke android:width="1dp" android:color="@color/vd_glass_stroke" />
+        </shape>
+    </item>
+    <!-- Top specular glass sheen -->
+    <item android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="290"
+                android:startColor="@color/vd_glass_sheen_top"
+                android:centerColor="@color/vd_glass_sheen_bot"
+                android:endColor="@color/vd_glass_sheen_bot" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+</layer-list>

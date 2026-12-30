@@ -1,24 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/vd_bg"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:background="@drawable/bg_glass_canvas"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Persistent Top Header (Matches all 3 PDF pages) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp">
 
         <ImageView
+            android:id="@+id/brandMark"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_brand_icon"
+            android:background="@drawable/bg_3d_tile_blue"
             android:contentDescription="@string/app_name"
+            android:elevation="4dp"
             android:padding="7dp"
             android:src="@drawable/ic_vitedrop_small" />
 
@@ -29,314 +36,720 @@
             android:layout_weight="1"
             android:text="ViteDrop"
             android:textColor="@color/vd_text"
-            android:textSize="23sp"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/btnThemeToggle"
             android:layout_width="42dp"
             android:layout_height="42dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_card_elevated"
+            android:background="@drawable/bg_circle_btn"
             android:contentDescription="Toggle theme"
-            android:padding="9dp"
-            android:src="@drawable/ic_sun" />
-
-        <TextView
-            android:id="@+id/btnPairQr"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_brand_icon"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="10dp"
-            android:text="Pair QR"
-            android:textColor="#FFFFFF"
-            android:textSize="14.5sp"
-            android:textStyle="bold" />
+            android:elevation="2dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_moon" />
     </LinearLayout>
 
-    <!-- Paired PC Card -->
-    <LinearLayout
+    <!-- 3-Screen Switchable Body -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/bg_card"
-        android:orientation="vertical"
-        android:padding="18dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
+        <!-- ======================================================= -->
+        <!-- SCREEN 1: CONNECT YOUR PC (Unpaired)                    -->
+        <!-- ======================================================= -->
         <LinearLayout
+            android:id="@+id/stateUnpaired"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="28dp"
+            android:paddingBottom="22dp"
+            android:visibility="gone">
 
+            <!-- 3D Floating Hero Row: Phone to PC -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:clipChildren="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
 
-                <TextView
-                    android:id="@+id/txtPcName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="No PC paired yet"
-                    android:textColor="@color/vd_text"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    android:id="@+id/heroPhoneUnpaired"
+                    android:layout_width="82dp"
+                    android:layout_height="82dp"
+                    android:background="@drawable/bg_3d_tile_blue"
+                    android:contentDescription="Phone"
+                    android:elevation="10dp"
+                    android:padding="21dp"
+                    android:src="@drawable/ic_phone" />
 
-                <TextView
-                    android:id="@+id/txtPcEndpoint"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="monospace"
-                    android:text="Tap Pair QR to link Windows 11"
-                    android:textColor="@color/vd_muted"
-                    android:textSize="14sp" />
+                <FrameLayout
+                    android:id="@+id/connectorTrackUnpaired"
+                    android:layout_width="0dp"
+                    android:layout_height="20dp"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_weight="1">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="4dp"
+                        android:layout_gravity="center_vertical"
+                        android:background="@drawable/bg_dashed_line" />
+
+                    <View
+                        android:id="@+id/pulseDotUnpaired"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:layout_gravity="center_vertical|start"
+                        android:background="@drawable/bg_pulse_dot"
+                        android:elevation="3dp" />
+                </FrameLayout>
+
+                <ImageView
+                    android:id="@+id/heroPcUnpaired"
+                    android:layout_width="82dp"
+                    android:layout_height="82dp"
+                    android:background="@drawable/bg_3d_tile_muted"
+                    android:contentDescription="PC"
+                    android:elevation="6dp"
+                    android:padding="21dp"
+                    android:src="@drawable/ic_pc"
+                    app:tint="@color/vd_muted" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/badgeStatus"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_idle"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:text="Offline"
-                android:textColor="@color/vd_muted"
-                android:textSize="13.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="14dp"
-            android:background="@color/vd_border" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="3-layer discovery (Direct + UDP)"
-                android:textColor="@color/vd_muted"
-                android:textSize="13.5sp" />
-
-            <TextView
-                android:id="@+id/btnReconnect"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Reconnect"
-                android:textColor="@color/vd_accent"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Live Transfer Progress Card -->
-    <LinearLayout
-        android:id="@+id/cardProgress"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:background="@drawable/bg_card"
-        android:orientation="vertical"
-        android:padding="14dp"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/txtProgTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Transferring…"
+                android:layout_marginTop="28dp"
+                android:text="Connect your PC"
                 android:textColor="@color/vd_text"
-                android:textSize="14sp"
+                android:textSize="30sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/txtProgPct"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="0%"
-                android:textColor="@color/vd_accent"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <ProgressBar
-            android:id="@+id/progressBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="10dp"
-            android:max="100"
-            android:progress="0"
-            android:progressBackgroundTint="@color/vd_elevated"
-            android:progressTint="@color/vd_accent" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/txtProgBytes"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="0.0 / 0.0 MB"
+                android:layout_marginTop="10dp"
+                android:lineSpacingExtra="3dp"
+                android:text="Send photos, files and text over your own network."
                 android:textColor="@color/vd_muted"
-                android:textSize="13sp" />
+                android:textSize="16sp" />
+
+            <!-- Numbered Steps -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_step_badge"
+                        android:gravity="center"
+                        android:text="1"
+                        android:textColor="@color/vd_accent"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:text="Open ViteDrop on your PC"
+                        android:textColor="@color/vd_text"
+                        android:textSize="15.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_step_badge"
+                        android:gravity="center"
+                        android:text="2"
+                        android:textColor="@color/vd_accent"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:text="Join the same Wi-Fi on both devices"
+                        android:textColor="@color/vd_text"
+                        android:textSize="15.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_step_badge"
+                        android:gravity="center"
+                        android:text="3"
+                        android:textColor="@color/vd_accent"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:text="Scan the QR code on your PC screen"
+                        android:textColor="@color/vd_text"
+                        android:textSize="15.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Primary 3D Pill Button -->
+            <LinearLayout
+                android:id="@+id/btnScanQrPrimary"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/bg_3d_pill_primary"
+                android:clickable="true"
+                android:elevation="8dp"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="Scan"
+                    android:src="@drawable/ic_qr_scan" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Scan QR code"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/txtProgSpeed"
+                android:id="@+id/btnCantConnect"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0.0 MB/s"
-                android:textColor="@color/vd_ok"
-                android:textSize="13sp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="14dp"
+                android:padding="8dp"
+                android:text="Can’t connect?"
+                android:textColor="@color/vd_accent"
+                android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
-    </LinearLayout>
 
-    <!-- Send to PC Section -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        android:text="Send to PC"
-        android:textColor="@color/vd_text"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        <!-- ======================================================= -->
+        <!-- SCREEN 2: CONNECTED DASHBOARD                           -->
+        <!-- ======================================================= -->
+        <LinearLayout
+            android:id="@+id/stateConnected"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="8dp">
 
-        <TextView
-            android:id="@+id/btnSendMedia"
-            android:layout_width="0dp"
-            android:layout_height="64dp"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card"
-            android:gravity="center"
-            android:text="Photos &amp; Videos"
-            android:textColor="@color/vd_text"
-            android:textSize="14.5sp"
-            android:textStyle="bold" />
+                <!-- 3D Connected Hero Card -->
+                <LinearLayout
+                    android:id="@+id/cardConnectedHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_3d_card"
+                    android:clipChildren="false"
+                    android:elevation="6dp"
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-        <TextView
-            android:id="@+id/btnSendFiles"
-            android:layout_width="0dp"
-            android:layout_height="64dp"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card"
-            android:gravity="center"
-            android:text="Send Files"
-            android:textColor="@color/vd_text"
-            android:textSize="14.5sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/btnSendClipboard"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_card"
-        android:gravity="center"
-        android:text="Send Clipboard"
-        android:textColor="@color/vd_ok"
-        android:textSize="14.5sp"
-        android:textStyle="bold" />
+                        <ImageView
+                            android:id="@+id/heroPhoneConnected"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_3d_tile_blue"
+                            android:contentDescription="Phone"
+                            android:elevation="6dp"
+                            android:padding="14dp"
+                            android:src="@drawable/ic_phone" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+                        <FrameLayout
+                            android:id="@+id/connectorTrackConnected"
+                            android:layout_width="0dp"
+                            android:layout_height="18dp"
+                            android:layout_marginHorizontal="10dp"
+                            android:layout_weight="1">
 
-        <EditText
-            android:id="@+id/inputSendText"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card"
-            android:hint="Type or paste text or link…"
-            android:inputType="text"
-            android:paddingHorizontal="14dp"
-            android:singleLine="true"
-            android:textColor="@color/vd_text"
-            android:textColorHint="@color/vd_muted"
-            android:textSize="14sp" />
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="3.5dp"
+                                android:layout_gravity="center_vertical"
+                                android:background="@drawable/bg_solid_ok_line" />
 
-        <TextView
-            android:id="@+id/btnSendText"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_brand_icon"
-            android:gravity="center"
-            android:paddingHorizontal="20dp"
-            android:text="Send"
-            android:textColor="#FFFFFF"
-            android:textSize="14.5sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+                            <View
+                                android:id="@+id/pulseDotConnected"
+                                android:layout_width="9dp"
+                                android:layout_height="9dp"
+                                android:layout_gravity="center_vertical|start"
+                                android:background="@drawable/bg_pulse_dot"
+                                android:elevation="3dp" />
+                        </FrameLayout>
 
-    <!-- Incoming from PC -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+                        <ImageView
+                            android:id="@+id/heroPcConnected"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_3d_tile_blue"
+                            android:contentDescription="PC"
+                            android:elevation="6dp"
+                            android:padding="14dp"
+                            android:src="@drawable/ic_pc" />
+                    </LinearLayout>
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Incoming from PC"
-            android:textColor="@color/vd_text"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/txtEmptyHint"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Live"
-            android:textColor="@color/vd_muted"
-            android:textSize="13.5sp" />
-    </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerIncoming"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="12dp"
-        android:layout_weight="1" />
+                            <TextView
+                                android:id="@+id/txtPcName"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="My PC"
+                                android:textColor="@color/vd_text"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/txtPcStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Connected over Wi-Fi"
+                                android:textColor="@color/vd_ok"
+                                android:textSize="13.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btnDisconnect"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_danger"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:paddingHorizontal="16dp"
+                            android:paddingVertical="10dp"
+                            android:text="Disconnect"
+                            android:textColor="@color/vd_danger"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Send to PC -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="Send to PC"
+                    android:textColor="@color/vd_text"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:clipChildren="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btnSendMedia"
+                        android:layout_width="0dp"
+                        android:layout_height="94dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_3d_card"
+                        android:clickable="true"
+                        android:elevation="4dp"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:contentDescription="Photos"
+                            android:src="@drawable/ic_photo"
+                            app:tint="@color/vd_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Photos"
+                            android:textColor="@color/vd_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnSendFiles"
+                        android:layout_width="0dp"
+                        android:layout_height="94dp"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_3d_card"
+                        android:clickable="true"
+                        android:elevation="4dp"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:contentDescription="Files"
+                            android:src="@drawable/ic_file"
+                            app:tint="@color/vd_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Files"
+                            android:textColor="@color/vd_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnSendClipboard"
+                        android:layout_width="0dp"
+                        android:layout_height="94dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_3d_card"
+                        android:clickable="true"
+                        android:elevation="4dp"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:contentDescription="Clipboard"
+                            android:src="@drawable/ic_clipboard"
+                            app:tint="@color/vd_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Clipboard"
+                            android:textColor="@color/vd_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- From your PC -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="From your PC"
+                    android:textColor="@color/vd_text"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <!-- Active Transfer Card (Matches PDF Report.pdf row) -->
+                <LinearLayout
+                    android:id="@+id/cardProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_3d_card"
+                    android:elevation="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:contentDescription="Transfer"
+                        android:src="@drawable/ic_file"
+                        app:tint="@color/vd_muted" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtProgTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Report.pdf"
+                            android:textColor="@color/vd_text"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txtProgMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Receiving, 0%"
+                            android:textColor="@color/vd_muted"
+                            android:textSize="13sp" />
+
+                        <ProgressBar
+                            android:id="@+id/progressBar"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="8dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressBackgroundTint="@color/vd_elevated"
+                            android:progressTint="@color/vd_accent" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/btnDismissProgress"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="Hide progress"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_close"
+                        app:tint="@color/vd_muted" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerIncoming"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:paddingBottom="8dp" />
+            </LinearLayout>
+
+            <!-- Bottom Pinned Text or Link Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Text or link"
+                    android:textColor="@color/vd_text"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/inputSendText"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_input_rounded"
+                        android:hint="Type or paste here"
+                        android:inputType="text"
+                        android:paddingHorizontal="16dp"
+                        android:singleLine="true"
+                        android:textColor="@color/vd_text"
+                        android:textColorHint="@color/vd_muted"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:id="@+id/btnSendText"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_3d_tile_blue"
+                        android:clickable="true"
+                        android:contentDescription="Send"
+                        android:elevation="6dp"
+                        android:focusable="true"
+                        android:padding="13dp"
+                        android:src="@drawable/ic_arrow_right" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 3: CONNECTION LOST                               -->
+        <!-- ======================================================= -->
+        <LinearLayout
+            android:id="@+id/stateLost"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="22dp"
+            android:paddingBottom="22dp"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.6" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_3d_card"
+                android:elevation="6dp"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_danger"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
+                    android:text="Connection lost"
+                    android:textColor="@color/vd_danger"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtLostTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Can’t reach My PC"
+                    android:textColor="@color/vd_text"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:lineSpacingExtra="4dp"
+                    android:text="Check that ViteDrop is open on the PC and both devices are on the same Wi-Fi, then try again."
+                    android:textColor="@color/vd_muted"
+                    android:textSize="15.5sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnTryAgain"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/bg_3d_pill_primary"
+                android:clickable="true"
+                android:elevation="8dp"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="Try again"
+                android:textColor="#FFFFFF"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnPairDifferentPc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="14dp"
+                android:padding="8dp"
+                android:text="Pair a different PC"
+                android:textColor="@color/vd_accent"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

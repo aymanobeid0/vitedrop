@@ -56,6 +56,16 @@ class PairingStore(context: Context) {
         }
     }
 
+    fun clearPairedPC() {
+        prefs.edit()
+            .remove("pc_id")
+            .remove("pc_name")
+            .remove("pc_ip")
+            .remove("pc_port")
+            .remove("pc_token")
+            .apply()
+    }
+
     fun addIncoming(item: IncomingItem) {
         val items = getIncoming().toMutableList()
         items.add(0, item)

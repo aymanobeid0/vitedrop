@@ -87,5 +87,11 @@ class PeerKeepAliveService : Service() {
                 }
             }
         }
+
+        fun stop(context: Context) {
+            runCatching {
+                context.stopService(Intent(context, PeerKeepAliveService::class.java))
+            }
+        }
     }
 }

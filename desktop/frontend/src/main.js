@@ -40,6 +40,11 @@ let progressHideTimer = null;
 
 document.querySelector('#app').innerHTML = `
   <div id="shell" class="shell theme-dark">
+    <div class="glass-ambient" aria-hidden="true">
+      <span class="glass-orb orb-1"></span>
+      <span class="glass-orb orb-2"></span>
+      <span class="glass-orb orb-3"></span>
+    </div>
     <header class="titlebar">
       <div class="tb-left">
         <div class="brand-mark">${WIFI_SHARE_SVG}</div>
@@ -55,7 +60,7 @@ document.querySelector('#app').innerHTML = `
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>
           Pair QR
         </button>
-        <button id="btn-theme" class="icon-btn" title="Toggle Dark/Light mode" aria-label="Toggle theme">
+        <button id="btn-theme" class="icon-btn theme-btn" title="Toggle Dark/Light mode" aria-label="Toggle theme">
           <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -78,6 +83,28 @@ document.querySelector('#app').innerHTML = `
     <main class="workspace">
       <section class="col-left">
         <div class="col-left-top">
+          <div id="hero-card" class="hero-card">
+            <div class="hero-stage" aria-hidden="true">
+              <div class="hero-tile pc">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <div class="hero-beam">
+                <div class="hero-beam-track"></div>
+                <span class="hero-pulse"></span>
+              </div>
+              <div class="hero-tile phone">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </div>
+            </div>
+            <div class="hero-footer">
+              <div class="hero-text">
+                <p id="hero-title" class="hero-title">Waiting for Android</p>
+                <p id="hero-sub" class="hero-sub">Scan QR from ViteDrop on your phone</p>
+              </div>
+              <button id="btn-hero-pair" class="btn btn-primary" title="Pair Android via QR Code">Pair QR</button>
+            </div>
+          </div>
+
           <div id="dropzone" class="dropzone" role="button" tabindex="0">
             <div class="dropzone-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -103,9 +130,11 @@ document.querySelector('#app').innerHTML = `
 
           <div>
             <label for="text-input" class="field-label">Send text or link to Android</label>
-            <div class="input-row">
-              <input id="text-input" class="text-input" type="text" placeholder="Paste a link, note, or snippet…" />
-              <button id="btn-send-text" class="btn btn-primary">Send</button>
+            <div class="composer-box">
+              <input id="text-input" class="composer-input" type="text" placeholder="Paste a link, note, or snippet…" />
+              <button id="btn-send-text" class="btn btn-primary composer-send-btn" title="Send text or link" aria-label="Send text or link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -214,12 +243,25 @@ document.querySelector('#app').innerHTML = `
 function renderPeer() {
   const pill = document.getElementById('peer-pill');
   const label = document.getElementById('peer-label');
+  const heroCard = document.getElementById('hero-card');
+  const heroTitle = document.getElementById('hero-title');
+  const heroSub = document.getElementById('hero-sub');
+  const heroPairBtn = document.getElementById('btn-hero-pair');
   if (state.peer && state.peer.connected) {
+    const name = state.peer.name || 'Android';
     pill.classList.add('online');
-    label.textContent = `${state.peer.name || 'Android'} • Connected`;
+    label.textContent = `${name} • Connected`;
+    heroCard.classList.add('online');
+    heroTitle.textContent = name;
+    heroSub.textContent = 'Connected over Wi-Fi • Ready';
+    if (heroPairBtn) heroPairBtn.textContent = 'Re-pair';
   } else {
     pill.classList.remove('online');
     label.textContent = 'Waiting for Android…';
+    heroCard.classList.remove('online');
+    heroTitle.textContent = 'Waiting for Android';
+    heroSub.textContent = 'Scan QR from ViteDrop on your phone';
+    if (heroPairBtn) heroPairBtn.textContent = 'Pair QR';
   }
 }
 

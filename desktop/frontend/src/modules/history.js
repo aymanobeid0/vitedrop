@@ -24,7 +24,7 @@ export function renderHistory(historyItems, filter) {
     return;
   }
 
-  listEl.innerHTML = items.map((item) => {
+  listEl.innerHTML = items.map((item, idx) => {
     const isText = item.kind === 'text';
     const isOut = item.direction === 'out';
     const failed = item.status === 'failed';
@@ -50,7 +50,7 @@ export function renderHistory(historyItems, filter) {
          <button class="btn btn-ghost hist-folder" data-path="${esc(item.filePath || '')}">Folder</button>`;
 
     return `
-      <div class="hist-card">
+      <div class="hist-card" style="animation-delay: ${Math.min(idx * 35, 210)}ms">
         <div class="hist-left">
           <div class="hist-icon ${iconCls}">${iconSvg}</div>
           <div class="hist-info">

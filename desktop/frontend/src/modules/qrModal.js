@@ -18,6 +18,8 @@ export async function openPairingModal() {
 export function initQrModal() {
   const modal = document.getElementById('modal-qr');
   document.getElementById('btn-pair').addEventListener('click', openPairingModal);
+  const heroPairBtn = document.getElementById('btn-hero-pair');
+  if (heroPairBtn) heroPairBtn.addEventListener('click', openPairingModal);
   document.getElementById('btn-close-qr').addEventListener('click', () => modal.classList.add('hidden'));
   document.getElementById('btn-done-qr').addEventListener('click', () => modal.classList.add('hidden'));
   modal.addEventListener('click', (e) => {

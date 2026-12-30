@@ -1,15 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="vd_bg">#F4F6F9</color>
+    <color name="vd_bg">#EAF0FA</color>
     <color name="vd_panel">#FFFFFF</color>
-    <color name="vd_elevated">#ECEFF4</color>
-    <color name="vd_border">#DCE2EC</color>
-    <color name="vd_text">#0F172A</color>
-    <color name="vd_muted">#475569</color>
+    <color name="vd_panel_rim">#DCE3EE</color>
+    <color name="vd_elevated">#EDF1F7</color>
+    <color name="vd_border">#E2E8F0</color>
+    <color name="vd_text">#111827</color>
+    <color name="vd_muted">#52627A</color>
     <color name="vd_accent">#2563EB</color>
     <color name="vd_accent_strong">#2563EB</color>
+    <color name="vd_accent_top">#3B82F6</color>
+    <color name="vd_accent_dark">#1D4ED8</color>
+    <color name="vd_accent_soft">#EBF2FF</color>
     <color name="vd_ok">#059669</color>
+    <color name="vd_ok_line">#10B981</color>
     <color name="vd_ok_soft">#1F10B981</color>
     <color name="vd_warn">#D97706</color>
     <color name="vd_warn_soft">#1FF59E0B</color>
+    <color name="vd_danger">#B91C1C</color>
+    <color name="vd_danger_soft">#FEE2E2</color>
+    <color name="vd_glass_fill">#B8FFFFFF</color>
+    <color name="vd_glass_elevated">#99FFFFFF</color>
+    <color name="vd_glass_sheen_top">#88FFFFFF</color>
+    <color name="vd_glass_sheen_bot">#00FFFFFF</color>
+    <color name="vd_glass_stroke">#D9FFFFFF</color>
+    <color name="vd_glass_rim">#3394A3B8</color>
+    <color name="vd_orb_blue">#403B82F6</color>
+    <color name="vd_orb_cyan">#3638BDF8</color>
+    <color name="vd_orb_indigo">#2E818CF8</color>
 </resources>
